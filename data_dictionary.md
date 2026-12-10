@@ -1,6 +1,6 @@
-# Data Dictionary: synthetic EU MRV-style dataset (practice data, NOT real)
+# Data Dictionary: synthetic EU MRV-style dataset (Synthetic data)
 
-Generated for a Power BI portfolio project. It imitates the structure and typical patterns of the public EU MRV (THETIS-MRV) ship emission reports. **No row describes a real ship's emissions.** Ship names, companies and verifiers are invented. If you publish a project built on this, say clearly that the data is synthetic.
+Generated for this project. It was made to imitate the structure and typical patterns of the public EU MRV (THETIS-MRV) ship emission reports. **No row describes a real ship's emissions.** Ship names, companies and verifiers are invented. If you intend to use this portfolio dataset for your specific project, please say clearly that the data is synthetic.
 
 ## Part 1: Source files
 
@@ -22,10 +22,10 @@ Generated for a Power BI portfolio project. It imitates the structure and typica
 - **Per transport work (mass, dwt, pax, freight)**: only filled for the ship types it applies to, blank otherwise.
 - **Technical efficiency**: text such as `EEDI (12.34 gCO₂/t·nm)`; you must parse the number and the EEDI/EIV label.
 
-### Trends built in
+### In-built trends (Not known at start)
 Size effects, ship-type differences, speed effects, ageing, LNG/methanol growth, COVID recovery for passenger ships, LNG carrier and tanker growth, 2024 container-ship diversions, flag and company concentration, and ~1.5% of ships missing in any one year.
 
-### Deliberate data problems to clean
+### Dataset Problems
 1. `Division by zero!` text in per-distance and transport-work columns (zero distance)
 2. Blanks vs. `Not applicable` in Ice Class and Technical efficiency
 3. Ship type renamed in 2022 (`Ro-ro ship`, `Refrigerated cargo carrier`), plus stray upper/lower case and trailing spaces
