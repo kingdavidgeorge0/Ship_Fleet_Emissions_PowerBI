@@ -4,7 +4,7 @@ A four-page Power BI dashboard analysing CO₂ emissions and fuel use for a flee
 
 **Question:** which ship types and ages burn the most compared with comparable ships, and is the fleet getting more efficient over time?
 
-**Read this first: the data is synthetic.** I generated it in Python so that it has the structure, scale and data-quality problems of the real EMSA files, plus realistic relationships (ship-type differences, size and speed effects, an age penalty, fuel-type shifts, year-on-year changes). Those patterns were designed into the data, so the findings below demonstrate the analysis method, not real-world conclusions about shipping. The model and measures are written so the real files can be swapped in, though column names would need checking.
+**Important Caveat: the data is synthetic.** It was generated it in Python so that it has the structure, scale and data-quality problems of the real EMSA files, plus realistic relationships (ship-type differences, size and speed effects, an age penalty, fuel-type shifts, year-on-year changes). Those patterns were designed into the data, so the findings below demonstrate the analysis method, not real-world conclusions about shipping. The model and measures are written so the real files can be swapped in, though column names would need checking.
 
 ![Overview page](images/01_overview.png)
 ![Efficiency page](images/02_efficiency.png)
@@ -36,10 +36,10 @@ Rows before cleaning: 5,414 (2022), 5,435 (2023), 5,337 (2024), **16,186 in tota
 
 | Issue | Treatment |
 |---|---|
-| `Division by zero!` text in per-distance and transport-work columns (ships with zero hours at sea) | Replaced with null and set the columns to numeric. These ships stay in the fact table because they still emit at berth. |
-| Column names and order differ between years (CO2 vs CO₂, re-cased labels, an extra 2024 column) | Harmonised names before appending the three years. |
+| `Division by zero!` text in per-distance and transport-work columns (ships with zero hours at sea) | These were replaced with NULLs and the columns set to numeric. These ships stay in the fact table because they still emit at berth. |
+| Column names and order differ between years (CO2 vs CO₂, re-cased labels, an extra 2024 column) | Names were harmonised before appending the three years. |
 | Ship type renamed in 2022 (`Ro-ro ship`, `Refrigerated cargo carrier`), plus case and trailing-space variants | Standardised to 13 ship types. |
-| Flag State spelling variants (`UK`, `U.K.`, `Marshall Is.`, `Türkiye`/`Turkey`, and others) | Mapped to one name per flag state (29 flag states). |
+| Flag State spelling variants (`UK`, `U.K.`, `Marshall Is.`, `Türkiye`/`Turkey`, and others) | These were mapped to one name per flag state (29 flag states). |
 | Company name variants (case, missing full stops, double spaces) | Standardised: trimmed, upper-cased, punctuation removed. |
 | Exact duplicate rows (33, identical in every column) | Removed with `Table.Distinct` over all columns, after appending the years. Rows: 16,186 → 16,153. |
 | Duplicate IMO numbers that are not exact duplicates | Kept. These are mid-year company changes and sum correctly. |
@@ -77,10 +77,10 @@ DimYear ──────┘
 
 ## Measures and Calculated Columns
 
-The main design decision is how to compare efficiency fairly. CO₂ per hour mostly reflects ship size, because big ships burn more. So the dashboard uses two size-aware measures:
+The main design decision was how to compare efficiency fairly. CO₂ per hour on it's own mostly reflects ship size, because big ships typically burn more. So the dashboard uses two size-aware measures:
 
 - **CO₂ per 1,000 GT-hour:** emissions at sea divided by size-weighted hours at sea.
-- **Relative intensity:** a ship's CO₂ per nautical mile divided by the median for ships of the same type and size band (its peers). 1.00 is typical, 1.15 is 15% above peers, 0.90 is 10% below.
+- **Relative intensity:** a ship's CO₂ per nautical mile divided by the median for ships of the same type and size band (its peers). The standard here is 1.00 is typical, 1.15 is 15% above peers, 0.90 is 10% below.
 
 ```
 Total CO2              = SUM ( FactMRV[CO₂ Total] )
@@ -224,13 +224,13 @@ After removing duplicates, 80 of 16,153 ship-years (0.50%) are labelled Outlier,
 - The first model still contained 33 exact duplicate rows that the cleaning notes said were removed. A row count check against the raw total caught it, and a `Table.Distinct` step fixed it.
 
 **A rejected finding**
-- I ranked companies on average relative intensity and required at least 5 ships. The top 10 still sat at 1.3–1.4× their peers. With 295 qualifying companies, that is about what chance alone produces, and the synthetic data has no company effect built in. I dropped the visual rather than report it.
+- I ranked companies on average relative intensity and required at least 5 ships. The top 10 still sat at 1.3–1.4× their peers. With 295 qualifying companies, that is about what chance alone produces, and the synthetic data has no company effect built in. I decided to dropped the visual rather than report it.
 
 ---
 
 ## Recommendations
 
-1. Prioritise retrofit or replacement for ships over 15 years old. They run 9% above peers at 15–20 years and 12% above at 20+, and they account for about 29% of emissions.
+1. Retrofits or replacements prioritised  for ships over 15 years old. They run 9% above peers at 15–20 years and 12% above at 20+, and they account for about 29% of emissions.
 2. Look at shore power at berth, which addresses about 9% of emissions. Start with the ship types that spend the most emissions at berth: oil tankers, ro-pax ships and chemical tankers. Container ships, at 3%, gain little.
 3. Benchmark companies on peer-adjusted intensity, but only fleets of 10 or more ships (129 companies meet this).
 4. Add validation checks at reporting time to catch values far outside peer ranges.
